@@ -3,13 +3,31 @@
 namespace App\Filament\Store\Resources\Products\Pages;
 
 use App\Filament\Store\Resources\Products\ProductResource;
+use App\Filament\Store\Resources\Products\Schemas\ProductForm;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
+use Filament\Schemas\Components\Wizard\Step;
 
 class CreateProduct extends CreateRecord
 {
+    use HasWizard;
+
     protected static string $resource = ProductResource::class;
+
+    public function getSteps(): array
+    {
+        return [
+            Step::make('Produto')
+                ->description('Informe os dados principais do produto.')
+                ->schema(ProductForm::productFields()),
+
+            Step::make('Variantes e imagens')
+                ->description('Adicione ao menos uma variante e uma imagem.')
+                ->schema(ProductForm::variantFields()),
+        ];
+    }
 
     public function getTitle(): string
     {

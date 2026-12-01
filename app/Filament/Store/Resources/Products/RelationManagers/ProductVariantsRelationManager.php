@@ -63,6 +63,10 @@ class ProductVariantsRelationManager extends RelationManager
                     ->schema(ProductVariantForm::schema())
                     ->successNotificationTitle('Variante atualizada com sucesso'),
                 DeleteAction::make()
+                    ->disabled(
+                        fn (ProductVariant $record): bool =>
+                            $record->product->variants()->count() <= 1
+                    )
                     ->label('Excluir')
                     ->modalHeading('Excluir variante')
                     ->modalDescription('Tem certeza de que deseja excluir esta variante?')

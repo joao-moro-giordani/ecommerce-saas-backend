@@ -61,14 +61,14 @@ class ProductVariantForm
                     TextInput::make('cost')
                         ->label('Custo')
                         ->numeric()
-                        ->nullable()
+                        ->required()
                         ->minValue(0)
                         ->step('0.01'),
 
                     TextInput::make('shipping_fee_per_unit')
                         ->label('Frete adicional por unidade')
                         ->numeric()
-                        ->nullable()
+                        ->required()
                         ->minValue(0)
                         ->step('0.01')
                         ->helperText(
@@ -92,6 +92,7 @@ class ProductVariantForm
                     Repeater::make('images')
                         ->label('Imagens da variante')
                         ->relationship()
+                        ->minItems(1)
                         ->rules([
                             new ClosureValidationRule(
                                 function (string $attribute, mixed $value, \Closure $fail): void {
@@ -102,8 +103,12 @@ class ProductVariantForm
                                         ))
                                         ->count();
 
+                                    if ($primaryCount === 0) {
+                                        $fail('Marque uma imagem como principal para esta variante.');
+                                    }
+
                                     if ($primaryCount > 1) {
-                                        $fail('Selecione no máximo uma imagem principal para a variante.');
+                                        $fail('Marque somente uma imagem como principal para esta variante.');
                                     }
                                 }
                             ),
@@ -115,7 +120,33 @@ class ProductVariantForm
                                 ->disk('public')
                                 ->directory("product-variant-images/{$storeId}")
                                 ->visibility('public')
-                                ->required(),
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function (Get $get, Set $set): void {
+                                    $images = $get('../../images') ?? [];
+
+                                    $primaryKey = collect($images)->search(
+                                        fn (array $image): bool =>
+                                            filled($image['image_path'] ?? null)
+                                            && filter_var(
+                                                $image['is_primary'] ?? false,
+                                                FILTER_VALIDATE_BOOLEAN
+                                            )
+                                    );
+
+                                    if ($primaryKey === false) {
+                                        $primaryKey = collect($images)->search(
+                                            fn (array $image): bool => filled($image['image_path'] ?? null)
+                                        );
+                                    }
+
+                                    foreach ($images as $key => $image) {
+                                        $images[$key]['is_primary'] =
+                                            $primaryKey !== false && $key === $primaryKey;
+                                    }
+
+                                    $set('../../images', $images);
+                                }),
 
                             TextInput::make('alt_text')
                                 ->label('Texto alternativo')
@@ -135,18 +166,38 @@ class ProductVariantForm
                                 ->disabled(function (Get $get): bool {
                                     $images = collect($get('../../images') ?? []);
 
-                                    $anotherPrimaryIsSelected = $images->contains(
+                                    $uploadedImages = $images->filter(
+                                        fn (array $image): bool => filled($image['image_path'] ?? null)
+                                    );
+
+                                    if ($uploadedImages->count() <= 1) {
+                                        return true;
+                                    }
+
+                                    $hasPrimary = $uploadedImages->contains(
                                         fn (array $image): bool => filter_var(
                                             $image['is_primary'] ?? false,
                                             FILTER_VALIDATE_BOOLEAN
                                         )
                                     );
+                                    return $hasPrimary && ! (bool) $get('is_primary');
+                                })
+                                ->helperText(function (Get $get): ?string {
+                                    $images = collect($get('../../images') ?? []);
 
-                                    return $anotherPrimaryIsSelected && ! (bool) $get('is_primary');
-                            }),
+                                    $uploadedImages = $images->filter(
+                                        fn (array $image): bool => filled($image['image_path'] ?? null)
+                                    );
+
+                                    if ($uploadedImages->count() <= 1) {
+                                        return 'Adicione outra imagem para poder alterar a imagem principal.';
+                                    }
+
+                                    return null;
+                                })
                         ])
                         ->columns(2)
-                        ->defaultItems(0)
+                        ->defaultItems(1)
                         ->addActionLabel('Adicionar imagem')
                         ->columnSpanFull(),
                 ]),
