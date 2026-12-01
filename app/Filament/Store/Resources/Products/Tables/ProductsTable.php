@@ -2,6 +2,8 @@
 
 namespace App\Filament\Store\Resources\Products\Tables;
 
+use App\Filament\Store\Resources\Products\ProductResource;
+use App\Models\Product;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -75,6 +77,9 @@ class ProductsTable
                         ->modalHeading('Restaurar produtos selecionados')
                         ->modalSubmitActionLabel('Sim, restaurar'),
                 ]),
-            ]);
+            ])
+            ->recordUrl(fn (Product $record): string => ProductResource::getUrl('view', [
+                'record' => $record,
+            ]));
     }
 }

@@ -5,9 +5,12 @@ namespace App\Filament\Store\Resources\Products;
 use App\Filament\Store\Resources\Products\Pages\CreateProduct;
 use App\Filament\Store\Resources\Products\Pages\EditProduct;
 use App\Filament\Store\Resources\Products\Pages\ListProducts;
+use App\Filament\Store\Resources\Products\Pages\ViewProduct;
 use App\Filament\Store\Resources\Products\Schemas\ProductForm;
 use App\Filament\Store\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
+use App\Filament\Store\Resources\Products\Schemas\ProductDetails;
+
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -55,6 +58,7 @@ class ProductResource extends Resource
         return [
             'index' => ListProducts::route('/'),
             'create' => CreateProduct::route('/create'),
+            'view' => ViewProduct::route('/{record}'),
             'edit' => EditProduct::route('/{record}/edit'),
         ];
     }
@@ -65,5 +69,10 @@ class ProductResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ProductDetails::configure($schema);
     }
 }
