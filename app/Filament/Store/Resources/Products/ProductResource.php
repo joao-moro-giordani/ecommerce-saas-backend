@@ -10,6 +10,7 @@ use App\Filament\Store\Resources\Products\Schemas\ProductForm;
 use App\Filament\Store\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
 use App\Filament\Store\Resources\Products\Schemas\ProductDetails;
+use App\Filament\Store\Resources\Products\RelationManagers\ProductVariantsRelationManager;
 
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -49,7 +50,7 @@ class ProductResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ProductVariantsRelationManager::class,
         ];
     }
 
