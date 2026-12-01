@@ -8,6 +8,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\ProductVariant;
+use App\Filament\Store\Resources\Products\Schemas\ProductVariantForm;
+use Filament\Facades\Filament;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 
 class ProductVariantsRelationManager extends RelationManager
 {
@@ -21,12 +26,49 @@ class ProductVariantsRelationManager extends RelationManager
             && parent::canViewForRecord($ownerRecord, $pageClass);
     }
 
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
     public function table(Table $table): Table
     {
         return $table
             ->heading('Variantes deste produto')
             ->modelLabel('variante')
             ->pluralModelLabel('variantes')
+            ->headerActions([
+                CreateAction::make()
+                    ->label('Adicionar variante')
+                    ->modalHeading('Adicionar variante')
+                    ->modalSubmitActionLabel('Criar variante')
+                    ->model(ProductVariant::class)
+                    ->schema(ProductVariantForm::schema())
+                    ->mutateDataUsing(fn (array $data): array => [
+                        ...$data,
+                        'store_id' => Filament::getTenant()->getKey(),
+                    ])
+                    ->createAnother(false)
+                    ->successNotificationTitle('Variante criada com sucesso'),
+            ])
+            ->recordActions([
+                EditAction::make()
+                    ->label('Editar')
+                    ->modalHeading('Editar variante')
+                    ->modalSubmitActionLabel('Salvar alterações')
+                    ->mutateRecordDataUsing(fn (array $data): array => [
+                        ...$data,
+                        'status' => ($data['status'] ?? null) === 'active',
+                    ])
+                    ->schema(ProductVariantForm::schema())
+                    ->successNotificationTitle('Variante atualizada com sucesso'),
+                DeleteAction::make()
+                    ->label('Excluir')
+                    ->modalHeading('Excluir variante')
+                    ->modalDescription('Tem certeza de que deseja excluir esta variante?')
+                    ->modalSubmitActionLabel('Sim, excluir')
+                    ->successNotificationTitle('Variante excluída com sucesso'),
+            ])
             ->columns([
                 TextColumn::make('sku')
                     ->label('SKU')
