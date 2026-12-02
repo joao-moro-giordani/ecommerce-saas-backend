@@ -63,12 +63,6 @@ class ProductDetails
                                         ->dateTime('d/m/Y H:i'),
                                 ]),
                         ]),
-
-                    Section::make('Visualização')
-                        ->columnSpan(['default' => 1, 'lg' => 1])
-                        ->schema([
-                            
-                    ]),
             ]),
         ]);
     }

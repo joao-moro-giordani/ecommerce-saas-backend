@@ -26,9 +26,9 @@ return new class extends Migration
             $table->json('attributes')->nullable();
 
             $table->decimal('price', 12, 2);
-            $table->decimal('cost', 12, 2)->required();
+            $table->decimal('cost', 12, 2);
 
-            $table->decimal('shipping_fee_per_unit', 12, 2)->required();
+            $table->decimal('shipping_fee_per_unit', 12, 2);
 
             $table->string('status');
 

@@ -16,9 +16,8 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->foreignId('category_id')
-                ->required()
                 ->constrained()
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->string('name');
             $table->text('description')->nullable();
