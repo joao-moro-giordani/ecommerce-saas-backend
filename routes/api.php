@@ -8,4 +8,5 @@ Route::prefix('stores/{store}')
     ->scopeBindings()
     ->group(function (): void {
         Route::get('/products', [StorefrontProductController::class, 'index']);
+        Route::get('/products/{product}', [StorefrontProductController::class, 'show']);
     });
