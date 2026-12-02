@@ -38,14 +38,23 @@ class StorefrontProductController extends Controller
     public function show(Store $store, Product $product): ProductResource
     {
         abort_unless($store->status === 'active', 404);
-        abort_unless($product->status === 'active', 404);
 
-        $product->load([
-            'category',
-            'variants' => fn ($query) =>
-                $query->where('status', 'active')->orderBy('id'),
-            'variants.images',
-        ]);
+        $product = $store->products()
+            ->whereKey($product->getKey())
+            ->where('status', 'active')
+            ->whereHas('category', fn (Builder $query) =>
+                $query->where('status', 'active')
+            )
+            ->whereHas('variants', fn (Builder $query) =>
+                $query->where('status', 'active')
+            )
+            ->with([
+                'category',
+                'variants' => fn ($query) =>
+                    $query->where('status', 'active')->orderBy('id'),
+                'variants.images',
+            ])
+            ->firstOrFail();
 
         return new ProductResource($product);
     }
