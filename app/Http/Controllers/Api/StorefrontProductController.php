@@ -24,6 +24,7 @@ class StorefrontProductController extends Controller
                 $query->where('status', 'active')
             )
             ->with([
+                'store',
                 'category',
                 'variants' => fn ($query) =>
                     $query->where('status', 'active')->orderBy('id'),
@@ -49,6 +50,7 @@ class StorefrontProductController extends Controller
                 $query->where('status', 'active')
             )
             ->with([
+                'store',
                 'category',
                 'variants' => fn ($query) =>
                     $query->where('status', 'active')->orderBy('id'),

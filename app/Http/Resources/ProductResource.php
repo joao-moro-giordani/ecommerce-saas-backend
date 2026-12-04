@@ -13,6 +13,7 @@ class ProductResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
+            'currency' => $this->whenLoaded('store', fn () => $this->store->currency),
 
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category->id,
