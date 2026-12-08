@@ -45,4 +45,9 @@ class Store extends Model
     {
         return $this->hasMany(ProductVariant::class);
     }
+
+    public function supplies(): HasMany
+    {
+        return $this->hasMany(Supply::class);
+    }
 }
